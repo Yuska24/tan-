@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azərbaycan Tarixi - Tam Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            padding: 25px;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .score-badge {
+            background-color: #007bff;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #212529;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            color: #495057;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e6ea;
+            border-color: #adb5bd;
+        }
+
+        /* Status Rəngləri */
+        .correct-answer {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+        }
+
+        .wrong-answer {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+        }
+
+        .footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button.nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        button.nav-btn:hover { background-color: #5a6268; }
+        
+        button.next-btn { background-color: #007bff; }
+        button.next-btn:hover { background-color: #0056b3; }
+
+        .edit-mode {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+        }
+        
+        .edit-btn {
+            background: none;
+            border: none;
+            color: #999;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        
+        .edit-active {
+            color: orange;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <h2>Sual <span id="q-number">1</span> / <span id="q-total">0</span></h2>
+        <div class="score-badge">Düz: <span id="score">0</span></div>
+    </div>
+
+    <div id="quiz-content">
+        <div class="question-text" id="question-text">Yüklənir...</div>
+        <div class="options-grid" id="options-area">
+            </div>
+    </div>
+
+    <div class="edit-mode">
+        <span id="feedback-msg"></span>
+        <button class="edit-btn" onclick="toggleEditMode()" id="edit-toggle">⚠️ Cavab səhvdir? Düzəlt</button>
+    </div>
+
+    <div class="footer">
+        <button class="nav-btn" onclick="prevQuestion()" id="btn-prev">Testdən əvvəlki</button>
+        <button class="nav-btn next-btn" onclick="nextQuestion()" id="btn-next">Növbəti Sual</button>
+    </div>
+</div>
+
+<script>
+    // --- SUALLAR BAZASI ---
+    // QEYD: Mavi xətlər görünmədiyi üçün ilkin olaraq bütün cavablar 'A' (index 0) seçilib.
+    // Siz test edərkən "Cavab səhvdir? Düzəlt" düyməsi ilə düzgün cavabı təyin edə bilərsiniz.
+    
+    const questions = [
+        {
+            t: "1919-cu ilin dekabrında mədəniyyətimizin tarixində mühüm hadisə:",
+            o: ["İlk qızlar məktəbinin yaradılması", "«Azərbaycan» qəzetinin nəşri", "Maarif Nazirliyinin yaradılması", "«İstiqlal» muzeyinin açılması", "Bakı teatr məktəbinin açılması"],
+            c: 3 // D
+        },
+        {
+            t: "Sanatürkün Ermənistana yürüşündən Amid vuruşmasına qədər neçə il keçmişdir?",
+            o: ["18", "28", "32", "22", "30"],
+            c: 0 // A (Təxmini)
+        },
+        {
+            t: "XI-XIII əsrlərin görkəmli Azərbaycan şairləri:",
+            o: ["Həsənoğlu, Cahanşah Həqiqi...", "Xəqani, Əcəmi, Rəşidəddin...", "Qətran Təbrizi, Nəimi...", "Əbül-üla Gəncəvi, Qətran Təbrizi...", "Fələki Şirvani, Mücürəddin Beyləqani..."],
+            c: 3 // D
+        },
+        {
+            t: "1905-ci ilin fevral və avqustunda çar hökuməti Azərbaycanın hansı ərazilərində qırğın təşkil etdi?",
+            o: ["Bakıda və Qubada", "Naxçıvanda və İrəvanda", "Bakıda və Gəncədə", "Şamaxıda və Qubada", "Şuşada və Bakıda"],
+            c: 4 // E
+        },
+        {
+            t: "I Şah İsmayıl nə üçün Portuqaliyalıların İran körfəzində möhkəmlənməsinə şərait yaratdı:",
+            o: ["Portuqallar vasitəsi ilə qərbdən silah və artilleriya mütəxəssisləri gətirmək üçün", "Böyük Moğol dövlətini məğlub etmək üçün", "Hind okeanındakı adaları ələ keçirmək üçün", "Hindistana gedən dəniz yolunu ələ keçirmək üçün", "Özbəkləri məğlub etmək üçün"],
+            c: 0 // A
+        },
+        {
+            t: "I İsmayılın qələbə qazandığı döyüşlər: 1.Çaldıran 2.Şərur 3.Cabani 4.Muş 5.Almaqulağı 6.İsfahan",
+            o: ["3,4,6", "2,3,5", "4,5,6", "1,2,3", "2,3,4"],
+            c: 1 
+        },
+        {
+            t: "S.C.Pişəvəri başda olmaqla Cənubi Azərbaycanda Milli hökümət yaradılmışdır:",
+            o: ["6 yanvar 1946", "16 fevral 1946", "27 noyabr 1945", "12 dekabr 1945", "24 iyun 1946"],
+            c: 3 // D (21 Azər)
+        },
+        {
+            t: "Xronoloji ardıcıllığı müəyyən edin: Salarilər, Dəbil əmirliyi, Bərdə faciəsi",
+            o: ["A variantı", "B variantı", "C variantı", "D variantı", "E variantı"],
+            c: 0 
+        },
+        {
+            t: "XIX əsrin 30-cu illərində baş vermiş üsyanların xronoloji ardıcıllığını göstərin:",
+            o: ["1,2,3,4", "3,1,4,2", "2,4,1,3", "2,3,4,1", "2,3,1,4"],
+            c: 0 
+        },
+        {
+            t: "I Şah Mirzənin əhali arasında şöhrətlənməsinin səbəbi:",
+            o: ["Dərbənd hakimi Məhəmməd xanı cəzalandırması", "İran məmurlarını həbs etməsi", "Əhalinin Ağsudan Şamaxıya qaytarılması", "Şəki üsyançılarına kömək", "Vergilərdən azad etməsi"],
+            c: 4 // E (Vergi)
+        },
+        {
+            t: "XIX əsrin I yarısında yaşamış hansı azərbaycan şairinin şerləri alman, rus və s. dillərə tərcümə olunmuşdur:",
+            o: ["M.Ə.Sabir", "M.P.Vaqif", "M.Ş. Vazeh", "S.Ə.Şirvani", "Qasım bəy Zakir"],
+            c: 2 // C
+        },
+        {
+            t: "Xronoloji ardıcıllığı müəyyənləşdirin: 1.AXC-nin təşkili 2.Suverenlik qanunu 3.Sərhəd qurğularının dağıdılması 4.Xalq hərəkatı",
+            o: ["1,2,3,4", "4,2,1,3", "1,2,4,3", "3,2,4,1", "4,1,3,2"],
+            c: 0 
+        },
+        {
+            t: "Erkən tunc dövründə Azərbaycanda yaşayış evləri:",
+            o: ["2,3", "4,5", "3,4,5", "1,2", "1,3"],
+            c: 4 
+        },
+        {
+            t: "1970-ci illərdə Bakıda inşa edilməmişdir:",
+            o: ["Moskva mehmanxanası", "Gülüstan sarayı", "H.Ə.Əliyev adına saray", "Məişət kondisionerləri zavodu", "Dəniz vağzalı"],
+            c: 4 // E
+        },
+        {
+            t: "XVII əsrə aid memarlıq abidələrini göstərin:",
+            o: ["2,4", "1,3", "3,4", "2,3", "1,2"],
+            c: 1 
+        },
+        {
+            t: "Təbrizdə «Göy məscid» inşa edilmişdir:",
+            o: ["Qaraqoyunlular dövründə", "Rəvvadilər dövründə", "Şəddadilər dövründə", "Eldənizlər dövründə", "Səfəvilər dövründə"],
+            c: 0 // A
+        },
+        {
+            t: "Əfrasiyab Bədəlbəyli tərəfindən qələmə alınmışdır:",
+            o: ["Qız qalası baleti", "Koroğlu operası", "Sevil operası", "Nərgiz operası", "Almaz operası"],
+            c: 0 // A
+        },
+        {
+            t: "Xronoloji ardıcıllığı müəyyən edin: 1.BMT-yə daxil olma 2.AXC yaradılması 3.AXC hakimiyyəti 4.20 yanvar 5.Xocalı",
+            o: ["2,4,5,1,3", "2,3,4,1,5", "3,5,2,1,4", "1,3,2,5,4", "5,3,2,4,1"],
+            c: 0 
+        },
+        {
+            t: "Zaqafqaziya SFSR-in yaranmasından neçə il sonra Azərbaycan Respublikasının dövlət müstəqilliyi haqqında Konstitusiya aktı qəbul olundu?",
+            o: ["69", "90", "70", "85", "96"],
+            c: 0 // A (69)
+        },
+        {
+            t: "XVII əsrin ikinci yarısı - XVIII əsrin birinci yarısında Azərbaycanda məktəb və maarifi idarə edirdilər:",
+            o: ["Din xadimləri", "Kəndxudalar", "Vəkillər", "Vəzirlər", "Məliklər"],
+            c: 0 // A
+        },
+        {
+            t: "1919-cu ilin iyununda Dövlət Müdafiə Komitəsi yaradıldı:",
+            o: ["Denikin təhlükəsinə qarşı", "Bolşevik təhlükəsinə qarşı", "Erməni təcavüzünə qarşı", "İngilis müdaxiləsinə qarşı", "Türk ordusunun gəlişi ilə əlaqədar"],
+            c: 0 
+        },
+        {
+            t: "Şəddadilər dövləti hansı dövlətin süqutu nəticəsində yaranmışdır?",
+            o: ["Salarilərin", "Şirvanşahların", "Rəvvadilərin", "Eldənizlərin", "Səfəvilərin"],
+            c: 0 
+        },
+        {
+            t: "Azərbaycanda I tunc dövrü abidələri:",
+            o: ["Kültəpə, Göytəpə", "Baba Dərviş, Kültəpə", "Xocalı, Gədəbəy", "Qobustan, Damcılı", "Azıx, Tağlar"],
+            c: 1
+        },
+        {
+            t: "Xəzər xaqanlığının paytaxtları:",
+            o: ["Bələncər, Səməndər, İtil", "Bərdə, Gəncə, Tiflis", "Dərbənd, Şamaxı, Bakı", "Qəbələ, Bərdə, Beyləqan", "Təbriz, Marağa, Ərdəbil"],
+            c: 0
+        },
+        {
+            t: "1828-ci il Türkmənçay müqaviləsinə görə Rusiya ilə İran arasında sərhəd:",
+            o: ["Araz çayı boyunca", "Kür çayı boyunca", "Samur çayı boyunca", "Arpaçay boyunca", "Qanıx çayı boyunca"],
+            c: 0
+        },
+        {
+            t: "Albaniyada Sasanilər dövründə ən yüksək rütbəli məmur:",
+            o: ["Vəzir", "Hazarpet", "Satrap", "Mərzban", "Şah"],
+            c: 1
+        },
+        {
+            t: "Sacilər dövlətinin paytaxtları:",
+            o: ["Marağa, Ərdəbil", "Bərdə, Gəncə", "Şamaxı, Bakı", "Təbriz, Marağa", "Naxçıvan, Dvin"],
+            c: 0
+        },
+        {
+            t: "Azərbaycan Xalq Cümhuriyyəti dövründə parlamentin sədri kim olmuşdur?",
+            o: ["Əlimərdan bəy Topçubaşov", "Məmməd Əmin Rəsulzadə", "Fətəli xan Xoyski", "Nəsib bəy Yusifbəyli", "Həsən bəy Ağayev"],
+            c: 0
+        },
+        {
+            t: "Eldənizlər dövlətinin ən qüdrətli dövrü hansı hökmdarın zamanına təsadüf edir?",
+            o: ["Şəmsəddin Eldəniz", "Məhəmməd Cahan Pəhləvan", "Qızıl Arslan", "Özbək", "Əbu Bəkr"],
+            c: 1
+        },
+        {
+            t: "Nadir şah Əfşarın Azərbaycanda apardığı vergi islahatının mahiyyəti:",
+            o: ["Vergilərin mərkəzləşdirilməsi və qaydaya salınması", "Vergilərin artırılması", "Vergilərin ləğv edilməsi", "Yerli hakimlərə vergi toplamaq hüququnun verilməsi", "Kəndlilərin vergidən azad edilməsi"],
+            c: 0
+        },
+        {
+            t: "Şirvanşahlar dövlətinin ən uzun müddət hakimiyyətdə olan sülaləsi:",
+            o: ["Məzyədilər", "Kəsranilər", "Dərbəndilər", "Salarilər", "Rəvvadilər"],
+            c: 1
+        },
+        {
+            t: "1994-cü il sentyabrın 20-də imzalanmış 'Əsrin müqaviləsi' hansı sahəni əhatə edirdi?",
+            o: ["Neft sənayesi", "Qaz sənayesi", "Kənd təsərrüfatı", "Turizm", "Təhsil"],
+            c: 0
+        },
+        {
+            t: "Azərbaycan SSR-in ilk konstitusiyası qəbul edilmişdir:",
+            o: ["1921-ci il", "1920-ci il", "1922-ci il", "1924-cü il", "1936-cı il"],
+            c: 0
+        },
+        {
+            t: "Qarabağ xanlığının əsasını kim qoymuşdur?",
+            o: ["Pənahəli xan", "İbrahimxəlil xan", "Mehdiqulu xan", "Cavad xan", "Fətəli xan"],
+            c: 0
+        },
+        {
+            t: "Manna dövlətinin paytaxtı:",
+            o: ["İzirtu", "Tuşpa", "Niniveya", "Ekbatan", "Pasarqad"],
+            c: 0
+        },
+        {
+            t: "Azərbaycanda ən qədim insan məskənlərindən biri:",
+            o: ["Azıx mağarası", "Qobustan", "Gəmiqaya", "Damcılı", "Tağlar"],
+            c: 0
+        },
+        {
+            t: "Səfəvilər dövlətinin paytaxtlarını ardıcıllıqla göstərin:",
+            o: ["Təbriz, Qəzvin, İsfahan", "Ərdəbil, Təbriz, Qəzvin", "Təbriz, Marağa, Ərdəbil", "Bərdə, Gəncə, Təbriz", "Şamaxı, Bakı, Təbriz"],
+            c: 0
+        },
+        {
+            t: "1918-ci il mart soyqırımını təşkil edənlər:",
+            o: ["Bolşevik-Daşnak qüvvələri", "Menşeviklər", "Eserlər", "Müsavatçılar", "Kadetlər"],
+            c: 0
+        },
+        {
+            t: "Gülüstan müqaviləsi nə vaxt imzalanmışdır?",
+            o: ["1813-cü il 12 oktyabr", "1828-ci il 10 fevral", "1804-cü il 15 yanvar", "1806-cı il 22 iyun", "1812-ci il 31 dekabr"],
+            c: 0
+        },
+        {
+            t: "Azərbaycanın BMT-yə üzv qəbul edildiyi tarix:",
+            o: ["1992-ci il 2 mart", "1991-ci il 18 oktyabr", "1993-cü il 15 iyun", "1995-ci il 12 noyabr", "1994-cü il 20 sentyabr"],
+            c: 0
+        }
+    ];
+    
+    // --- KOD HİSSƏSİ ---
+
+    let currentQIndex = 0;
+    let score = 0;
+    let editMode = false;
+    let userAnswers = new Array(questions.length).fill(null); // İstifadəçinin seçimləri
+    
+    // Elementlər
+    const qNumberEl = document.getElementById('q-number');
+    const qTotalEl = document.getElementById('q-total');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsAreaEl = document.getElementById('options-area');
+    const scoreEl = document.getElementById('score');
+    const prevBtn = document.getElementById('btn-prev');
+    const nextBtn = document.getElementById('btn-next');
+    const editToggleBtn = document.getElementById('edit-toggle');
+    const feedbackMsg = document.getElementById('feedback-msg');
+
+    // Başlanğıc
+    qTotalEl.innerText = questions.length;
+    loadQuestion(0);
+
+    function loadQuestion(index) {
+        currentQIndex = index;
+        qNumberEl.innerText = index + 1;
+        
+        const q = questions[index];
+        questionTextEl.innerText = q.t;
+        optionsAreaEl.innerHTML = '';
+        feedbackMsg.innerText = '';
+
+        // Düymələrin vəziyyəti
+        prevBtn.disabled = (index === 0);
+        nextBtn.innerText = (index === questions.length - 1) ? "Bitir" : "Növbəti Sual";
+
+        // Variantları yarat
+        q.o.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span style="font-weight:bold">${String.fromCharCode(65+i)})</span> ${opt}`;
+            
+            // Əgər cavab verilibsə, rəngləri göstər
+            if (userAnswers[index] !== null) {
+                btn.disabled = true;
+                if (i === q.c) {
+                    btn.classList.add('correct-answer');
+                } else if (i === userAnswers[index]) {
+                    btn.classList.add('wrong-answer');
+                }
+            } else {
+                btn.onclick = () => selectAnswer(i);
+            }
+            
+            optionsAreaEl.appendChild(btn);
+        });
+        
+        // Edit rejimi sıfırla
+        editMode = false;
+        updateEditButtonUI();
+    }
+
+    function selectAnswer(selectedIndex) {
+        if (editMode) {
+            // Düzəliş rejimi: Düzgün cavabı dəyişirik
+            questions[currentQIndex].c = selectedIndex;
+            toggleEditMode(); // Rejimi bağla
+            loadQuestion(currentQIndex); // Sualı yenilə
+            feedbackMsg.innerText = "Cavab yeniləndi!";
+            feedbackMsg.style.color = "green";
+            return;
+        }
+
+        userAnswers[currentQIndex] = selectedIndex;
+        const correctIndex = questions[currentQIndex].c;
+
+        if (selectedIndex === correctIndex) {
+            score++;
+            scoreEl.innerText = score;
+        }
+        
+        // Səhifəni yenidən render elə ki, rənglər çıxsın
+        loadQuestion(currentQIndex);
+    }
+
+    function nextQuestion() {
+        if (currentQIndex < questions.length - 1) {
+            loadQuestion(currentQIndex + 1);
+        } else {
+            alert(`Test bitdi! Nəticə: ${score} / ${questions.length}`);
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQIndex > 0) {
+            loadQuestion(currentQIndex - 1);
+        }
+    }
+
+    // Düzgün cavabı dəyişmək funksiyası
+    function toggleEditMode() {
+        // Yalnız cavab verilibsə (yəni rənglər görsənirsə) dəyişməyə icazə verək
+        if (userAnswers[currentQIndex] === null) {
+            alert("Əvvəlcə bir variant seçin, sonra səhv olduğunu görsəniz düzəldə bilərsiniz.");
+            return;
+        }
+
+        editMode = !editMode;
+        updateEditButtonUI();
+        
+        if (editMode) {
+            feedbackMsg.innerText = "Düzgün olan variantı seçin...";
+            feedbackMsg.style.color = "orange";
+            // Düymələri aktivləşdir ki, seçə bilsin
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = false);
+        } else {
+            feedbackMsg.innerText = "";
+            loadQuestion(currentQIndex);
+        }
+    }
+    
+    function updateEditButtonUI() {
+        if (editMode) {
+            editToggleBtn.classList.add('edit-active');
+            editToggleBtn.innerText = "Düzgün variantı seçin (Ləğv et)";
+        } else {
+            editToggleBtn.classList.remove('edit-active');
+            editToggleBtn.innerText = "⚠️ Cavab səhvdir? Düzəlt";
+        }
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+.header{
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background-color: rgb(5, 50, 250);
+    color: white;
+
+}
+
+nav a{
+    color: white;
+    margin-left: 15px;
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 5px;
+}
+
+body{
+    background: url("https://i.pinimg.com/736x/d1/cc/f8/d1ccf8c829b857f4e5a84f5091eea1f8.jpg");
+    background-size:cover ;
+}
+
+
+.hero{
+    
+    height: 800px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.services{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 40px;
+}
+
+.card{
+    background-color: brown;
+    padding: 20px;
+    text-align: center;
+}
+
+.footer{
+    background: gray;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+@media (max-width: 768px){
+    .services{
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .header{
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px){
+    .services{
+        grid-template-columns: 1fr;
+    }
+
+}
+
+button{
+    background-color: rgb(5, 50, 250);
+}
+
+button:hover{
+    cursor: pointer;
+    background-color: rgb(82, 82, 220);
+}
+
+
